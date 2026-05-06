@@ -1,0 +1,380 @@
+/* ─────────────────────────────────────────────
+   FONTS
+───────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&display=swap');
+
+/* ─────────────────────────────────────────────
+   CSS VARIABLES
+───────────────────────────────────────────── */
+:root {
+  --cream:        #f5f0e8;
+  --parchment:    #ede4d0;
+  --envelope-tan: #c9b99a;
+  --envelope-mid: #b8a485;
+  --envelope-drk: #9a8060;
+  --envelope-shd: #7a6245;
+  --ink:          #2c2016;
+  --gold:         #b8963e;
+  --gold-lt:      #d4af6a;
+  --white:        #ffffff;
+  --red-wax:      #8b2020;
+
+  --letter-w: 200px;
+  --letter-h: 260px;
+  --env-w:    240px;
+  --env-h:    180px;
+}
+
+/* ─────────────────────────────────────────────
+   RESET & BASE
+───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  background: var(--cream);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  overflow: hidden;
+  transition: opacity 1s ease;
+}
+
+body.fade-out { opacity: 0; }
+
+/* ─────────────────────────────────────────────
+   PAGE 1 – SCENE
+───────────────────────────────────────────── */
+.scene {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 60% 40%, #e8dcc8 0%, transparent 60%),
+    radial-gradient(ellipse at 20% 80%, #d9ccb4 0%, transparent 50%),
+    var(--cream);
+}
+
+/* subtle linen texture via repeating-linear-gradient */
+.scene::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(180,160,120,0.04) 3px,
+      rgba(180,160,120,0.04) 4px
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─────────────────────────────────────────────
+   ENVELOPE WRAPPER  (scaled up ×1.5)
+───────────────────────────────────────────── */
+.envelope-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  transform: scale(1.5);
+  transform-origin: center center;
+  cursor: pointer;
+  z-index: 1;
+  /* leave room for letter sliding above */
+  margin-top: 80px;
+}
+
+/* ─────────────────────────────────────────────
+   ENVELOPE  (3-D perspective context)
+───────────────────────────────────────────── */
+.envelope {
+  position: relative;
+  width: var(--env-w);
+  height: var(--env-h);
+  perspective: 600px;
+}
+
+/* ── Shared flap / face base ── */
+.envelope-back,
+.envelope-front,
+.envelope-flap {
+  position: absolute;
+}
+
+/* ── BACK  (lowest layer, full rect) ── */
+.envelope-back {
+  inset: 0;
+  background: var(--envelope-mid);
+  border-radius: 2px;
+  z-index: 1;
+  box-shadow:
+    0 8px 32px rgba(80,55,20,0.22),
+    0 2px 6px  rgba(80,55,20,0.18);
+}
+
+/* ── FRONT POCKET (clips the letter bottom-half) ── */
+.envelope-front {
+  left: 0; right: 0;
+  bottom: 0;
+  height: 55%;          /* covers lower portion */
+  background: var(--envelope-tan);
+  z-index: 20;
+  border-bottom-left-radius: 2px;
+  border-bottom-right-radius: 2px;
+  /* inner shadow to suggest depth */
+  box-shadow: inset 0 6px 12px rgba(100,70,20,0.12);
+}
+
+/* ── SIDE & BOTTOM TRIANGLES ── */
+/* Left triangle */
+.envelope-flap--left {
+  left: 0; top: 0; bottom: 0;
+  width: 50%;
+  clip-path: polygon(0 0, 0 100%, 100% 50%);
+  background: linear-gradient(135deg, var(--envelope-drk), var(--envelope-mid));
+  z-index: 10;
+}
+/* Right triangle */
+.envelope-flap--right {
+  right: 0; top: 0; bottom: 0;
+  width: 50%;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  background: linear-gradient(225deg, var(--envelope-drk), var(--envelope-mid));
+  z-index: 10;
+}
+/* Bottom triangle */
+.envelope-flap--bottom {
+  left: 0; right: 0; bottom: 0;
+  height: 50%;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  background: linear-gradient(180deg, var(--envelope-tan), var(--envelope-mid));
+  z-index: 11;
+}
+
+/* ── TOP FLAP (folds open) ── */
+.envelope-flap--top {
+  left: 0; right: 0; top: 0;
+  height: 50%;
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
+  background: linear-gradient(180deg, var(--envelope-shd) 0%, var(--envelope-drk) 60%, var(--envelope-mid) 100%);
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg);
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 30;   /* above letter while closed */
+  backface-visibility: hidden;
+}
+
+/* Wax-seal circle on the flap */
+.envelope-flap--top::after {
+  content: '✦';
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #c43030, var(--red-wax));
+  color: rgba(255,220,180,0.85);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 24px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+}
+
+/* ─── OPEN STATE: flap folds back ─── */
+.envelope.is-open .envelope-flap--top {
+  transform: rotateX(-175deg);
+  z-index: 5;   /* go behind letter when open */
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─────────────────────────────────────────────
+   LETTER
+───────────────────────────────────────────── */
+.letter {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) translateY(0px);
+  bottom: 10px;         /* starts mostly hidden behind front pocket */
+  width: var(--letter-w);
+  height: var(--letter-h);
+  z-index: 15;
+  transition: transform 0.65s cubic-bezier(0.22, 0.8, 0.4, 1);
+  transition-delay: 0s;
+  pointer-events: none;
+}
+
+.letter-inner {
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(160deg, #fffdf7 0%, #faf5e8 50%, #f5edd5 100%);
+  border: 1px solid rgba(180,150,80,0.25);
+  border-radius: 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px;
+  box-shadow:
+    0 2px 8px rgba(80,55,20,0.18),
+    inset 0 0 0 6px rgba(180,150,80,0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative corner lines */
+.letter-inner::before,
+.letter-inner::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(170,130,60,0.2);
+  pointer-events: none;
+}
+.letter-inner::after {
+  inset: 11px;
+  border-color: rgba(170,130,60,0.1);
+}
+
+.letter-logo {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.letter-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.letter-paragraph {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--envelope-shd);
+}
+
+.letter-ornament {
+  color: var(--gold-lt);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+/* ─── LETTER SLIDES UP ─── */
+.envelope.is-open .letter {
+  transform: translateX(-50%) translateY(-130px);
+  transition: transform 0.7s cubic-bezier(0.22, 0.8, 0.4, 1);
+  transition-delay: 0.55s;  /* waits for flap to open first */
+}
+
+/* ─────────────────────────────────────────────
+   HINT TEXT
+───────────────────────────────────────────── */
+.hint {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--envelope-shd);
+  opacity: 0.7;
+  transition: opacity 0.4s ease;
+}
+
+.envelope-wrapper.opened .hint {
+  opacity: 0;
+}
+
+/* ─────────────────────────────────────────────
+   PAGE 2 – WELCOME
+───────────────────────────────────────────── */
+body.welcome-page {
+  background: var(--white);
+  animation: bodyFadeIn 1.2s ease forwards;
+  overflow: hidden;
+}
+
+@keyframes bodyFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.welcome-scene {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+
+.welcome-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  animation: contentRise 1.4s cubic-bezier(0.22, 0.8, 0.4, 1) 0.3s both;
+}
+
+@keyframes contentRise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.welcome-word {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(64px, 10vw, 110px);
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.welcome-rule {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.welcome-ornament {
+  font-size: 12px;
+  color: var(--gold-lt);
+  letter-spacing: 0.2em;
+  opacity: 0.7;
+}
+
+/* ─────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .envelope-wrapper {
+    transform: scale(1.1);
+  }
+}

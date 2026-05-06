@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>You're Invited</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="scene">
+    <div class="envelope-wrapper" id="envelopeWrapper">
+
+      <!-- Envelope container -->
+      <div class="envelope" id="envelope">
+
+        <!-- Back of envelope (bottom layer) -->
+        <div class="envelope-back"></div>
+
+        <!-- Letter (sits inside, slides up) -->
+        <div class="letter" id="letter">
+          <div class="letter-inner">
+            <div class="letter-logo">P &amp; M</div>
+            <h2 class="letter-heading">You are invited!</h2>
+            <p class="letter-paragraph">Click for details</p>
+            <div class="letter-ornament">✦</div>
+          </div>
+        </div>
+
+        <!-- Envelope body front pocket -->
+        <div class="envelope-front"></div>
+
+        <!-- Left triangle flap -->
+        <div class="envelope-flap envelope-flap--left"></div>
+
+        <!-- Right triangle flap -->
+        <div class="envelope-flap envelope-flap--right"></div>
+
+        <!-- Bottom triangle flap -->
+        <div class="envelope-flap envelope-flap--bottom"></div>
+
+        <!-- Top flap (opens) -->
+        <div class="envelope-flap envelope-flap--top" id="topFlap"></div>
+
+      </div><!-- /.envelope -->
+
+      <p class="hint" id="hint">click to open</p>
+    </div><!-- /.envelope-wrapper -->
+  </div><!-- /.scene -->
+
+  <script src="script.js"></script>
+</body>
+</html>
